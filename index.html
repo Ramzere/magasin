@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le magasin de Rémi</title>
+<meta name="description" content="Le stock de composants et de cartes de Rémi.">
+<meta name="theme-color" content="#123F7A">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src https://cmsebqqkhcvvotqwmlwd.supabase.co; base-uri 'none'; form-action 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header class="tete">
+  <div class="ligne">
+    <h1>Le magasin de Rémi</h1>
+    <button type="button" class="cle" id="btnGerer">Gérer</button>
+  </div>
+  <p class="resume" id="resume"></p>
+</header>
+
+<div class="outils">
+  <label class="recherche">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500 21 21"/></svg>
+    <input type="search" id="recherche" placeholder="Chercher un article" aria-label="Chercher un article" autocomplete="off" enterkeyhint="search">
+  </label>
+  <div class="filtres" id="filtres" role="group" aria-label="Filtrer par catégorie"></div>
+</div>
+
+<main id="meuble" aria-live="off"></main>
+
+<div class="barre" id="barre" hidden><button type="button" class="principal" id="btnAjouter">Ajouter un article</button></div>
+<div class="message" id="message" role="status" hidden><span></span><button type="button" hidden>Annuler</button></div>
+
+<!-- Fiche d'un article -->
+<dialog id="fiche" aria-labelledby="ficheNom">
+  <div class="feuille">
+    <button type="button" class="fermer" data-fermer aria-label="Fermer"></button>
+    <div class="vitrine" id="ficheImage"></div>
+    <h2 id="ficheNom"></h2>
+    <p class="etat" id="ficheEtat"></p>
+    <div class="compteur grand" id="ficheCompteur" hidden></div>
+    <dl id="ficheInfos"></dl>
+    <a class="lien" id="ficheLien" target="_blank" rel="noopener noreferrer" hidden>Ouvrir le lien</a>
+    <button type="button" class="principal" id="ficheModifier" hidden>Modifier</button>
+  </div>
+</dialog>
+
+<!-- Ajout / modification -->
+<dialog id="edition" aria-labelledby="editionTitre">
+  <form class="feuille" id="formArticle" method="dialog" novalidate>
+    <button type="button" class="fermer" data-fermer aria-label="Fermer"></button>
+    <h2 id="editionTitre">Ajouter un article</h2>
+
+    <label class="champ">Nom
+      <input name="nom" maxlength="80" required autocomplete="off" placeholder="Ex : Servo SG90">
+    </label>
+    <p class="erreur" id="erreurNom" hidden>Donne un nom à l'article.</p>
+
+    <div class="deux">
+      <div class="champ"><span id="lblQte">Quantité</span>
+        <div class="compteur" id="editionCompteur">
+          <button type="button" data-pas="-1" aria-label="Enlever un">−</button>
+          <input name="quantite" type="number" inputmode="numeric" min="0" max="99999" value="1" aria-labelledby="lblQte">
+          <button type="button" data-pas="1" aria-label="Ajouter un">+</button>
+        </div>
+      </div>
+      <label class="champ">Catégorie
+        <input name="categorie" maxlength="30" list="listeCategories" autocomplete="off" placeholder="Ex : Capteurs">
+      </label>
+    </div>
+    <div class="suggestions" id="suggestions"></div>
+    <datalist id="listeCategories"></datalist>
+
+    <fieldset class="champ">
+      <legend>Image</legend>
+      <div class="photo">
+        <div class="vitrine petite" id="apercu"></div>
+        <div class="photoActions">
+          <label class="secondaire">Prendre ou choisir une photo<input type="file" id="fichierPhoto" accept="image/*"></label>
+          <button type="button" class="texte" id="retirerPhoto" hidden>Revenir au dessin</button>
+        </div>
+      </div>
+      <div class="dessins" id="choixDessins" role="group" aria-label="Choisir un dessin"></div>
+    </fieldset>
+
+    <details id="plus">
+      <summary>Rangement, alerte, notes</summary>
+      <label class="champ">Rangé où
+        <input name="lieu" maxlength="60" autocomplete="off" placeholder="Ex : boîte bleue, étagère 2">
+      </label>
+      <label class="champ">Me prévenir quand il en reste
+        <input name="seuil" type="number" inputmode="numeric" min="0" max="99999" value="0">
+      </label>
+      <label class="champ">Lien (achat, fiche technique)
+        <input name="lien" type="url" maxlength="500" autocomplete="off" placeholder="https://">
+      </label>
+      <p class="erreur" id="erreurLien" hidden>Le lien doit commencer par https:// ou http://.</p>
+      <label class="champ">Note
+        <textarea name="note" maxlength="600" rows="3"></textarea>
+      </label>
+    </details>
+
+    <button type="submit" class="principal" id="btnEnregistrer">Enregistrer</button>
+    <button type="button" class="texte danger" id="btnSupprimer" hidden>Supprimer l'article</button>
+  </form>
+</dialog>
+
+<!-- Code d'accès -->
+<dialog id="acces" aria-labelledby="accesTitre">
+  <form class="feuille" id="formAcces" method="dialog" novalidate>
+    <button type="button" class="fermer" data-fermer aria-label="Fermer"></button>
+    <h2 id="accesTitre">Gérer le stock</h2>
+    <p id="accesTexte">Entre ton code pour ajouter des articles et changer les quantités.</p>
+    <input type="text" name="identifiant" autocomplete="username" value="magasin" hidden>
+    <label class="champ">Code
+      <input name="code" type="password" autocomplete="current-password" maxlength="72">
+    </label>
+    <label class="champ" id="champCode2" hidden>Le même code encore une fois
+      <input name="code2" type="password" autocomplete="new-password" maxlength="72">
+    </label>
+    <p class="erreur" id="erreurAcces" role="alert" hidden></p>
+    <button type="submit" class="principal" id="btnAcces">Ouvrir</button>
+  </form>
+</dialog>
+
+<script src="dessins.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
