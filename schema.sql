@@ -172,6 +172,8 @@ insert into public.magasin_articles (nom, categorie, quantite, dessin) values
   ('ESP32-DEV-38P USB-C',               'Cartes',        1, 'esp32'),
   ('Arduino Uno R3',                    'Cartes',        1, 'uno'),
   ('Arduino Mega 2560',                 'Cartes',        1, 'mega'),
+  ('Raspberry Pi 4 Model B',            'Cartes',        1, 'raspberry'),
+  ('Raspberry Pi Model B+ V1.2',        'Cartes',        2, 'raspberry'),
   ('HX711 DollaTek',                    'Capteurs',      5, 'balance');
 
 insert into public.magasin_acces (id) values (true);

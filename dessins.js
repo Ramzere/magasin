@@ -18,6 +18,9 @@ const DESSINS = {
   esp32: { nom: 'ESP32', mots: /esp|wemos|wi-?fi|nodemcu/i, svg:
     `<rect x="3" y="17" width="58" height="30" rx="1.5" fill="#262F3B"/><rect x="33" y="21" width="21" height="22" fill="#B9C3CC"/><path d="M56 22v5h3v-5zm0 7v5h3v-5zm0 7v6h3v-6z" fill="#E8C15A"/>
      <rect x="1" y="28" width="8" height="8" rx="2" fill="#C9D1D8"/><rect x="16" y="27" width="9" height="10" fill="#0E141B"/>${pins(8, 18.5, 12)}${pins(8, 43.5, 12)}` },
+  raspberry: { nom: 'Raspberry Pi', mots: /raspberry|\brpi\b/i, svg:
+    `<rect x="3" y="12" width="56" height="40" rx="3" fill="#2C8A50"/><rect x="50" y="15" width="12" height="9" fill="#C9D1D8"/><rect x="50" y="27" width="12" height="9" fill="#C9D1D8"/><rect x="50" y="39" width="12" height="10" fill="#AEB9C3"/>
+     <rect x="8" y="14" width="34" height="5" fill="#1B2430"/>${pins(9, 14.5, 8)}<rect x="19" y="24" width="13" height="13" fill="#1B2430"/><rect x="36" y="25" width="9" height="11" fill="#3A4653"/><rect x="9" y="47" width="7" height="6" fill="#C9D1D8"/><rect x="22" y="46" width="12" height="7" fill="#C9D1D8"/><circle cx="41" cy="49" r="3" fill="#1B2430"/>` },
   shield: { nom: 'Shield', mots: /shield/i, svg:
     `<rect x="8" y="7" width="48" height="50" rx="2" fill="#1F5FAE"/><rect x="24" y="12" width="5" height="40" fill="#1B2430"/><rect x="36" y="12" width="5" height="40" fill="#1B2430"/>
      ${pinsV(12, 13, 10)}${pinsV(17, 13, 10, 4, '#D9483B')}${pinsV(45, 13, 10)}${pinsV(50, 13, 10, 4, '#D9483B')}` },
@@ -74,7 +77,7 @@ const DESSINS = {
 };
 
 const devinerDessin = nom => {
-  const ordre = ['extension', 'shield', 'mega', 'nano', 'esp32', 'pont', 'nfc', 'balance', 'relais', 'mosfet', 'convertisseur', 'driver', 'moteur', 'interrupteur',
+  const ordre = ['raspberry', 'extension', 'shield', 'mega', 'nano', 'esp32', 'pont', 'nfc', 'balance', 'relais', 'mosfet', 'convertisseur', 'driver', 'moteur', 'interrupteur',
     'ecran', 'led', 'resistance', 'condensateur', 'pile', 'cable', 'vis', 'outil', 'capteur', 'uno', 'module'];
   return ordre.find(k => DESSINS[k].mots.test(nom)) || 'boite';
 };
